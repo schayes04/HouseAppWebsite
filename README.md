@@ -1,10 +1,10 @@
 # House Manager website
 
-The public marketing site for [House Manager](https://house-app.com), built as a statically rendered Astro site. It is moving from GitHub Pages to Cloudflare Workers static assets, set up like progresstracker-app.com, recurrence-app.com and countdowns-app.com (see Hosting).
+The public marketing site for [House Manager](https://house-app.com), built as a statically rendered Astro site and served from Cloudflare Workers static assets (see Hosting).
 
 ## Local development
 
-Use Node.js 26.8.2, pinned in `.node-version` (which Workers Builds also reads) and the GitHub Pages workflow. With fnm, run `fnm use --install-if-missing` to select it.
+Use Node.js 26.8.2, pinned in `.node-version`, which Workers Builds also reads. With fnm, run `fnm use --install-if-missing` to select it.
 
 ```sh
 npm ci
@@ -35,7 +35,6 @@ Visible product facts, metadata, and structured data use `src/config/site.ts` as
 
 ## Production contracts
 
-- `public/CNAME` preserves the `house-app.com` custom domain on GitHub Pages until the Cloudflare cutover.
 - `public/_headers` sets security headers, cache lifetimes, `application/json` for the Apple association file, and `noindex` on workers.dev copies.
 - `src/pages/404.astro` is served for unknown paths with a 404 status. It is noindex and left out of the sitemap.
 - `public/.well-known/` preserves Apple association and verification files.
@@ -45,15 +44,15 @@ Visible product facts, metadata, and structured data use `src/config/site.ts` as
 
 ## Hosting
 
-Today `main` deploys to house-app.com through Astro's official GitHub Pages action, and pull requests run the same type-check, production build, and SEO validation without deploying.
+house-app.com runs on Cloudflare Workers as static assets, set up the same way as progresstracker-app.com, recurrence-app.com and countdowns-app.com. The `house-web` Worker (`wrangler.jsonc`) is connected to this repository with Workers Builds:
 
-The site is moving to a static-assets-only Cloudflare Worker named `house-web` (`wrangler.jsonc`), connected to this repository with Workers Builds:
-
-- Every push runs `npm run test:ci`. `main` deploys with `npx wrangler deploy`; other branches get a preview URL on workers.dev from `npx wrangler preview`. The build installs the Node version in `.node-version`, so no `NODE_VERSION` variable is needed. Production builds are at https://house-web.schayes4.workers.dev until the custom domains move.
-- `wrangler.jsonc` serves `dist/` with trailing-slash URLs and `404.html` for unknown paths. No Worker script runs.
-- The house-app.com zone is already in Cloudflare, paused, with records pointing at GitHub Pages. At cutover, delete the four GitHub A records and the `www` CNAME, resume the zone, then push a commit that adds both hostnames to `wrangler.jsonc` as custom domains and removes the GitHub Pages workflow and `public/CNAME`. A hostname that still has other DNS records fails the deploy. The `www` to apex redirect is a zone Redirect Rule.
-- Keep the Firebase `_domainkey` CNAMEs set to DNS only. A proxied CNAME stops answering DKIM lookups once the zone is active.
+- Every push runs `npm run test:ci`. `main` deploys with `npx wrangler deploy`; other branches get a preview URL on workers.dev from `npx wrangler preview`, posted on the pull request. A failed check fails the build, so nothing deploys. The build installs the Node version in `.node-version`, so no `NODE_VERSION` variable is needed.
+- `wrangler.jsonc` serves `dist/` with trailing-slash URLs and `404.html` for unknown paths, and lists house-app.com and www.house-app.com as custom domains, whose DNS records Cloudflare manages. A hostname that still has other DNS records fails the deploy. No Worker script runs.
+- The `www` to apex redirect is a zone Redirect Rule on house-app.com.
+- Keep the Firebase `_domainkey` CNAMEs set to DNS only. A proxied CNAME stops answering DKIM lookups.
 - `npm run deploy` checks, builds and deploys from your own machine (needs `npx wrangler login` once).
+
+The site moved from GitHub Pages on 2026-12-16. To roll back, remove the Worker's custom domains, add back the GitHub Pages A records (185.199.108.153 to 185.199.111.153) and a `www` CNAME to `schayes04.github.io`, and restore the Pages workflow and `public/CNAME` from git history.
 
 ## Launch operations
 

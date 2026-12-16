@@ -131,7 +131,6 @@ for (const agent of ['GPTBot', 'ClaudeBot', 'CCBot', 'Applebot-Extended']) {
 if (!robots.includes('Sitemap: https://house-app.com/sitemap-index.xml')) fail('robots.txt: missing absolute sitemap reference');
 
 const requiredFiles = [
-  'CNAME',
   '404.html',
   '_headers',
   'ads.txt',

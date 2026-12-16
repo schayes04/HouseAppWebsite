@@ -14,8 +14,14 @@
     // Unknown paths get dist/404.html with a 404 status.
     "not_found_handling": "404-page"
   },
-  // workers.dev URLs, for checking a deploy before and after the custom domains move.
-  // public/_headers marks them noindex.
+  // Production domains. Cloudflare manages their DNS records and certificates; a hostname
+  // that still has other DNS records fails the deploy. www redirects to the apex with a
+  // zone Redirect Rule.
+  "routes": [
+    { "pattern": "house-app.com", "custom_domain": true },
+    { "pattern": "www.house-app.com", "custom_domain": true }
+  ],
+  // workers.dev URLs, for checking a deploy. public/_headers marks them noindex.
   "workers_dev": true,
   "preview_urls": true,
   // Settings for `npx wrangler preview`. Previews inherit nothing but assets and the
