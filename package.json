@@ -17,14 +17,17 @@
     "deploy": "npm run test:ci && wrangler deploy"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.4",
-    "astro": "^7.3.2",
-    "sharp": "^0.35.4"
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.2",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
-    "@lhci/cli": "^0.15.1",
+    "@lhci/cli": "^0.17.0",
     "typescript": "^6.0.3",
     "wrangler": "^4.174.0"
+  },
+  "overrides": {
+    "css-what": "^8.1.0"
   }
 }
