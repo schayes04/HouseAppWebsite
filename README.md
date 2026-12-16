@@ -4,7 +4,7 @@ The public marketing site for [House Manager](https://house-app.com), built as a
 
 ## Local development
 
-Use Node.js 26.8.2, pinned in `.node-version`, the GitHub Pages workflow, and the `NODE_VERSION` build variable on Cloudflare. With fnm, run `fnm use --install-if-missing` to select it.
+Use Node.js 26.8.2, pinned in `.node-version` (which Workers Builds also reads) and the GitHub Pages workflow. With fnm, run `fnm use --install-if-missing` to select it.
 
 ```sh
 npm ci
@@ -49,7 +49,7 @@ Today `main` deploys to house-app.com through Astro's official GitHub Pages acti
 
 The site is moving to a static-assets-only Cloudflare Worker named `house-web` (`wrangler.jsonc`), connected to this repository with Workers Builds:
 
-- Every push runs `npm run test:ci`. `main` deploys with `npx wrangler deploy`; other branches get a preview URL on workers.dev from `npx wrangler preview`. Set `NODE_VERSION` to match `.node-version` as a build variable.
+- Every push runs `npm run test:ci`. `main` deploys with `npx wrangler deploy`; other branches get a preview URL on workers.dev from `npx wrangler preview`. The build installs the Node version in `.node-version`, so no `NODE_VERSION` variable is needed. Production builds are at https://house-web.schayes4.workers.dev until the custom domains move.
 - `wrangler.jsonc` serves `dist/` with trailing-slash URLs and `404.html` for unknown paths. No Worker script runs.
 - The house-app.com zone is already in Cloudflare, paused, with records pointing at GitHub Pages. At cutover, delete the four GitHub A records and the `www` CNAME, resume the zone, then push a commit that adds both hostnames to `wrangler.jsonc` as custom domains and removes the GitHub Pages workflow and `public/CNAME`. A hostname that still has other DNS records fails the deploy. The `www` to apex redirect is a zone Redirect Rule.
 - Keep the Firebase `_domainkey` CNAMEs set to DNS only. A proxied CNAME stops answering DKIM lookups once the zone is active.
