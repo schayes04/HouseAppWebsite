@@ -1,0 +1,24 @@
+// Cloudflare Workers config for house-app.com, set up like progresstracker-app.com,
+// recurrence-app.com and countdowns-app.com. The site is static assets only: no Worker
+// script runs. Workers Builds runs `npm run test:ci`, then `npx wrangler deploy` for main
+// and `npx wrangler preview` for other branches (a preview URL on workers.dev).
+// public/_headers sets response headers and cache lifetimes. See README › Hosting.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "house-web",
+  "compatibility_date": "2026-12-16",
+  "assets": {
+    "directory": "./dist",
+    // Every page is built as <path>/index.html, so /support redirects to /support/.
+    "html_handling": "auto-trailing-slash",
+    // Unknown paths get dist/404.html with a 404 status.
+    "not_found_handling": "404-page"
+  },
+  // workers.dev URLs, for checking a deploy before and after the custom domains move.
+  // public/_headers marks them noindex.
+  "workers_dev": true,
+  "preview_urls": true,
+  // Settings for `npx wrangler preview`. Previews inherit nothing but assets and the
+  // compatibility date, and this static site needs nothing more, so it's empty.
+  "previews": {}
+}

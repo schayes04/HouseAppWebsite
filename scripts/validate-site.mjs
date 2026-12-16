@@ -53,6 +53,7 @@ for (const file of htmlFiles) {
   const page = `/${relative(dist, file).replace(/index\.html$/, '').replace(/\\/g, '/')}`;
   const html = read(file);
   const isInvite = page.startsWith('/invite');
+  const isNotFound = page === '/404.html';
   const title = matchOne(html, /<title>([^<]+)<\/title>/g, 'title', page);
   const robots = matchOne(html, /<meta name="robots" content="([^"]+)">/g, 'robots meta tag', page);
   const canonical = matchOne(html, /<link rel="canonical" href="([^"]+)">/g, 'canonical link', page);
@@ -65,6 +66,11 @@ for (const file of htmlFiles) {
     for (const property of ['og:title', 'og:description', 'og:image', 'og:url']) {
       if (!html.includes(`<meta property="${property}" content="`)) fail(`${page}: invite route is missing ${property}`);
     }
+  } else if (isNotFound) {
+    // Cloudflare serves 404.html for unknown paths (wrangler.jsonc › not_found_handling).
+    if (robots !== 'noindex,follow') fail(`${page}: not-found page must be noindex,follow`);
+    const h1Count = (html.match(/<h1(?:\s|>)/g) ?? []).length;
+    if (h1Count !== 1) fail(`${page}: expected one H1, found ${h1Count}`);
   } else {
     const description = matchOne(html, /<meta name="description" content="([^"]+)">/g, 'meta description', page);
     const h1Count = (html.match(/<h1(?:\s|>)/g) ?? []).length;
@@ -106,6 +112,7 @@ for (const canonical of indexableCanonicals) {
   if (!sitemap.includes(`<loc>${canonical}</loc>`)) fail(`sitemap: missing ${canonical}`);
 }
 if (sitemap.includes('/invite')) fail('sitemap: invite routes must not be included');
+if (sitemap.includes('/404')) fail('sitemap: the not-found page must not be included');
 
 const robots = read(join(dist, 'robots.txt'));
 function directivesFor(agent) {
@@ -125,6 +132,8 @@ if (!robots.includes('Sitemap: https://house-app.com/sitemap-index.xml')) fail('
 
 const requiredFiles = [
   'CNAME',
+  '404.html',
+  '_headers',
   'ads.txt',
   'robots.txt',
   '.well-known/apple-app-site-association',

@@ -1,10 +1,10 @@
 # House Manager website
 
-The public marketing site for [House Manager](https://house-app.com), built as a statically rendered Astro site and deployed to GitHub Pages.
+The public marketing site for [House Manager](https://house-app.com), built as a statically rendered Astro site. It is moving from GitHub Pages to Cloudflare Workers static assets, set up like progresstracker-app.com, recurrence-app.com and countdowns-app.com (see Hosting).
 
 ## Local development
 
-Use Node.js 26.8.2, pinned in `.node-version` and the GitHub Pages workflow. With fnm, run `fnm use --install-if-missing` to select it.
+Use Node.js 26.8.2, pinned in `.node-version`, the GitHub Pages workflow, and the `NODE_VERSION` build variable on Cloudflare. With fnm, run `fnm use --install-if-missing` to select it.
 
 ```sh
 npm ci
@@ -21,6 +21,8 @@ npm run test:ci
 
 That command type-checks the Astro project, creates the production build, and validates metadata, canonicals, H1 usage, JSON-LD, internal links, assets, sitemap membership, invite indexing, required Apple files, and named crawler policies.
 
+To check a build the way Cloudflare serves it, with `public/_headers`, trailing-slash redirects and the 404 page, run `npm run preview` (http://localhost:8787).
+
 Run `npm run lighthouse` after a production build to check the homepage and three topical landing pages against the performance, accessibility, and SEO targets in `.lighthouserc.json`.
 
 ## Product facts
@@ -33,15 +35,27 @@ Visible product facts, metadata, and structured data use `src/config/site.ts` as
 
 ## Production contracts
 
-- `public/CNAME` preserves the `house-app.com` custom domain.
+- `public/CNAME` preserves the `house-app.com` custom domain on GitHub Pages until the Cloudflare cutover.
+- `public/_headers` sets security headers, cache lifetimes, `application/json` for the Apple association file, and `noindex` on workers.dev copies.
+- `src/pages/404.astro` is served for unknown paths with a 404 status. It is noindex and left out of the sitemap.
 - `public/.well-known/` preserves Apple association and verification files.
 - `public/assets/House_Manager_Press_Kit.zip` preserves the existing press-kit URL.
 - `/invite/` and `/invite-beta/` remain redirect pages and are excluded from indexing and the sitemap.
 - `public/robots.txt` contains the selected search-crawler and training-crawler policy. Review that list quarterly against vendor documentation.
 
-## Launch operations
+## Hosting
 
-Deployment is automatic from `main` through Astro's official GitHub Pages action. Pull requests run the same type-check, production build, and SEO validation without deploying.
+Today `main` deploys to house-app.com through Astro's official GitHub Pages action, and pull requests run the same type-check, production build, and SEO validation without deploying.
+
+The site is moving to a static-assets-only Cloudflare Worker named `house-web` (`wrangler.jsonc`), connected to this repository with Workers Builds:
+
+- Every push runs `npm run test:ci`. `main` deploys with `npx wrangler deploy`; other branches get a preview URL on workers.dev from `npx wrangler preview`. Set `NODE_VERSION` to match `.node-version` as a build variable.
+- `wrangler.jsonc` serves `dist/` with trailing-slash URLs and `404.html` for unknown paths. No Worker script runs.
+- The house-app.com zone is already in Cloudflare, paused, with records pointing at GitHub Pages. At cutover, delete the four GitHub A records and the `www` CNAME, resume the zone, then push a commit that adds both hostnames to `wrangler.jsonc` as custom domains and removes the GitHub Pages workflow and `public/CNAME`. A hostname that still has other DNS records fails the deploy. The `www` to apex redirect is a zone Redirect Rule.
+- Keep the Firebase `_domainkey` CNAMEs set to DNS only. A proxied CNAME stops answering DKIM lookups once the zone is active.
+- `npm run deploy` checks, builds and deploys from your own machine (needs `npx wrangler login` once).
+
+## Launch operations
 
 Search Console launch work remains a manual account-level step:
 

@@ -1,0 +1,34 @@
+# Response headers on Cloudflare (https://developers.cloudflare.com/workers/static-assets/headers/).
+# Don't let two rules set the same header: Cloudflare joins the values with a comma, which
+# breaks Cache-Control. HTML pages get no Cache-Control rule, so browsers always check for
+# a fresh copy.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+  Strict-Transport-Security: max-age=31536000
+
+# Keep the workers.dev copies (production and branch previews) out of search.
+https://:name.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex
+
+# Astro fingerprints these file names, so a changed file always gets a new URL.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Images and the press kit are replaced in place, so browsers keep them for a day, then
+# for up to a week reuse them while refreshing in the background. The social card is
+# cache-busted with ?v= in src/config/site.ts.
+/assets/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# Universal links for /invite/ and /invite-beta/. Apple's CDN expects JSON.
+/.well-known/apple-app-site-association
+  Content-Type: application/json
+  Cache-Control: public, max-age=3600
+
+# Ad networks read this file (IAB ads.txt), so it stays plain text at this exact path.
+/ads.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600
