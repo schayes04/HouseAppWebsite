@@ -23,6 +23,13 @@ https://:name.:subdomain.workers.dev/*
 /assets/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
+# Site icons sit at the root because browsers, iOS and feed readers ask for these exact paths.
+/favicon.ico
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/apple-touch-icon.png
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
 # Universal links for /invite/ and /invite-beta/. Apple's CDN expects JSON.
 /.well-known/apple-app-site-association
   Content-Type: application/json

@@ -37,6 +37,7 @@ Visible product facts, metadata, and structured data use `src/config/site.ts` as
 
 - `public/_headers` sets security headers, cache lifetimes, `application/json` for the Apple association file, and `noindex` on workers.dev copies.
 - `src/pages/404.astro` is served for unknown paths with a 404 status. It is noindex and left out of the sitemap.
+- `public/favicon.ico` (16, 32 and 48 px) and `public/apple-touch-icon.png` (180 px) are made from `src/assets/appicon.png`. They live at the root because browsers, iOS and feed readers request those exact paths. The Apple touch icon is fully opaque, with the rounded corners filled in, because iOS draws transparent pixels as black before applying its own corner mask.
 - `public/.well-known/` preserves Apple association and verification files.
 - `public/assets/House_Manager_Press_Kit.zip` preserves the existing press-kit URL.
 - `/invite/` and `/invite-beta/` remain redirect pages and are excluded from indexing and the sitemap.

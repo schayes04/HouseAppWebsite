@@ -134,6 +134,8 @@ const requiredFiles = [
   '404.html',
   '_headers',
   'ads.txt',
+  'apple-touch-icon.png',
+  'favicon.ico',
   'robots.txt',
   '.well-known/apple-app-site-association',
   '.well-known/app-lottery-verification.json',

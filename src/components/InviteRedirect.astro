@@ -12,7 +12,7 @@ const { path, title, description } = Astro.props;
 const pageUrl = absoluteUrl(path);
 const homeUrl = `${siteUrl}/`;
 const socialImage = absoluteUrl(appFacts.socialImage);
-const iconImage = absoluteUrl('/assets/appicon.png');
+const iconImage = absoluteUrl('/apple-touch-icon.png');
 const imageAlt = `${appFacts.name} — home maintenance, inventory, warranties, and projects in one place`;
 ---
 
@@ -25,8 +25,10 @@ const imageAlt = `${appFacts.name} — home maintenance, inventory, warranties, 
     <meta name="description" content={description} />
     <meta name="robots" content="noindex,follow" />
     <link rel="canonical" href={homeUrl} />
-    <link rel="icon" type="image/png" href="/assets/appicon.png" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/appicon.png" />
     <link rel="apple-touch-icon" href={iconImage} />
+    <meta name="apple-mobile-web-app-title" content={appFacts.name} />
     <meta name="apple-itunes-app" content="app-id=6569254568" />
 
     <!-- Link previews (iMessage, Slack, WhatsApp, etc.) read these without running JS. -->

@@ -24,8 +24,10 @@ const pageTitle = seo.canonicalPath === '/' ? seo.title : `${seo.title} | ${appF
     <meta name="theme-color" content="#fffaf1" />
     <meta name="apple-itunes-app" content="app-id=6569254568" />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" type="image/png" href="/assets/appicon.png" />
-    <link rel="apple-touch-icon" href="/assets/appicon.png" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/appicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content={appFacts.name} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={appFacts.name} />
     <meta property="og:locale" content="en_US" />
